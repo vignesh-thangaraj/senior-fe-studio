@@ -4,6 +4,7 @@ import {
   Get,
   Headers,
   HttpException,
+  Inject,
   Param,
   Patch,
   Post,
@@ -19,7 +20,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 @Controller()
 export class GridController {
-  constructor(private readonly grid: GridService) {}
+  constructor(@Inject(GridService) private readonly grid: GridService) {}
 
   @Get("health")
   health() {
