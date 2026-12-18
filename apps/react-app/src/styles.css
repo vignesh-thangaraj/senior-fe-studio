@@ -1,0 +1,8 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; }
+a { color: #60a5fa; text-decoration: none; }
+a.active { font-weight: 700; color: #38bdf8; }
+input, select, button { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; }
+button { cursor: pointer; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #1e293b; }

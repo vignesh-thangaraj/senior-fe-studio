@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@senior-fe/contracts": ["../../packages/contracts/src/index.ts"],
+      "@topics/*": ["../../topics/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "../../topics/*/react/**/*.ts", "../../topics/*/react/**/*.tsx"]
+}

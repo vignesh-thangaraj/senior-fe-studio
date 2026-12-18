@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ID}} · {{TITLE}} — Angular vs React Interactive Visualizer</title>
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0c1018; --card: #151b28; --card-alt: #1b2435; --border: #2a3750;
+      --fg: #eef3fc; --muted: #9aa7c0; --primary: #5294ff;
+      --success: #22c55e; --warning: #f59e0b; --error: #f87171; --purple: #a78bfa;
+    }
+    :root[data-theme="light"] {
+      --bg: #f4f7fb; --card: #ffffff; --card-alt: #edf2f9; --border: #d4deec;
+      --fg: #131a29; --muted: #52607a; --primary: #2563eb;
+      --success: #16a34a; --warning: #d97706; --error: #dc2626; --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.55 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 56px; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--primary); }
+    button, select, input[type="text"], input[type="number"] {
+      font: inherit; font-size: 13px; padding: 7px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card-alt); color: var(--fg);
+    }
+    button { cursor: pointer; }
+    button.primary, button.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
+    .studio { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 12px; }
+    @media (max-width: 820px) { .studio { grid-template-columns: 1fr; } }
+    canvas { width: 100%; height: 320px; display: block; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); }
+    .code-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; font: 12px/1.6 ui-monospace, SFMono-Regular, monospace; overflow-x: auto; }
+    .code-line { padding: 2px 6px; border-radius: 4px; white-space: pre; color: var(--muted); }
+    .code-line.hl { background: color-mix(in srgb, var(--primary) 24%, transparent); color: var(--fg); font-weight: 700; border-left: 3px solid var(--primary); }
+    .state-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; font: 12px ui-monospace, monospace; }
+    .kv { background: var(--card-alt); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+    .transport, .predict-box { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--card-alt); border: 1px solid var(--border); }
+    .predict-box { display: grid; border-left: 3px solid var(--purple); }
+    .narrator { padding: 10px 12px; border-left: 3px solid var(--primary); background: var(--card-alt); border-radius: 6px; font-size: 13px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    textarea { width: 100%; min-height: 90px; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font: inherit; }
+    .assess-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .assess-btn { text-align: left; display: grid; gap: 2px; padding: 9px 10px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="card row">
+      <div>
+        <span class="pill">{{ID}} / 16 · {{PRIORITY}} · Week {{WEEK}} · Angular + React</span>
+        <h1 style="margin:6px 0 4px; font-size:21px;">{{TITLE}}</h1>
+        <p class="muted" style="margin:0;">{{QUESTION}}</p>
+      </div>
+      <div class="row">
+        <button id="btn-theme" type="button">Light / Dark</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <div class="row" style="justify-content:flex-start;">
+          <button type="button" class="active" data-fw="angular">Angular Mechanism</button>
+          <button type="button" data-fw="react">React Mechanism</button>
+        </div>
+        <div class="row" style="justify-content:flex-start;">
+          <label class="muted">Input:
+            <input id="custom-input" type="text" value="req1:1200, req2:100" style="min-width:210px;" />
+          </label>
+          <button id="btn-run-input" class="primary" type="button">Run Input</button>
+          <button type="button" data-preset="typical">Preset: Typical</button>
+          <button type="button" data-preset="worst">Preset: Worst Case</button>
+          <button type="button" data-preset="edge">Preset: Edge Case</button>
+        </div>
+      </div>
+
+      <div class="predict-box">
+        <div class="row">
+          <strong>Predict First (Guided Experiment)</strong>
+          <span id="predict-meta" class="muted">Change: timing / strategy · Hold constant: shared NestJS contract</span>
+        </div>
+        <div id="predict-prompt">Predict which state wins and why before stepping through the trace.</div>
+        <div class="row" style="justify-content:flex-start;">
+          <input id="predict-input" type="text" placeholder="Type your 1-line prediction before running..." style="flex:1; min-width:220px;" />
+          <button id="btn-lock-predict" type="button">Lock Prediction &amp; Run</button>
+        </div>
+        <div id="predict-feedback" class="muted"></div>
+      </div>
+
+      <div class="studio">
+        <canvas id="sim-canvas" aria-label="Angular vs React interactive visualizer"></canvas>
+        <div style="display:grid; gap:10px; align-content:start;">
+          <div class="code-box" id="code-box"></div>
+          <div class="state-grid" id="state-box"></div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="btn-play" class="primary" type="button">▶ Play</button>
+        <button id="btn-prev" type="button">⏮ Step</button>
+        <button id="btn-next" type="button">⏭ Step</button>
+        <button id="btn-reset" type="button">↻ Replay</button>
+        <input id="scrubber" type="range" min="0" max="0" value="0" style="flex:1; min-width:120px;" />
+        <span id="step-counter" class="muted" style="font-family:monospace;">0 / 0</span>
+        <label class="muted">Speed
+          <select id="sel-speed">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+          </select>
+        </label>
+      </div>
+      <div id="narrator" class="narrator">Press ▶ Play or scrub backward/forward across the timeline.</div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <h2 style="margin:0; font-size:16px;">Trade-Off Defense &amp; Self-Assessment</h2>
+        <button id="btn-copy" type="button">Copy Defense Notes</button>
+      </div>
+      <textarea id="defense-note" placeholder="Defend your Angular vs React choice for {{ID}} without notes..."></textarea>
+      <div>
+        <div class="row" style="margin-bottom:6px;">
+          <strong style="font-size:14px;">Self-Assessment Rubric (Saved Locally · Separate From Unit &amp; Playwright Tests)</strong>
+          <span id="assess-status" class="muted">0 / 5 self-assessed</span>
+        </div>
+        <div id="assess-grid" class="assess-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const NOTE_KEY = "fe_notes_{{ID}}";
+    const ASSESS_KEY = "fe_self_assess_{{ID}}";
+    const root = document.documentElement;
+    const canvas = document.getElementById("sim-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const CODE_BY_FW = {
+      angular: [
+        "route.queryParamMap.pipe(",
+        "  switchMap((p) => http.get('/api/grid', { params: p })),",
+        "  takeUntilDestroyed()",
+        ").subscribe((res) => rows.set(res.items));"
+      ],
+      react: [
+        "useQuery({",
+        "  queryKey: ['grid', { search, status }],",
+        "  queryFn: ({ signal }) => fetchGrid({ search, status }, signal),",
+        "});"
+      ]
+    };
+
+    const ASSESS_LEVELS = [
+      { id: "recognize", label: "1. Recognize", desc: "Spot the failure pattern in code/DevTools" },
+      { id: "explain", label: "2. Explain", desc: "Explain the Angular & React mechanisms" },
+      { id: "predict", label: "3. Predict", desc: "Predict outcome when 1 condition changes" },
+      { id: "build", label: "4. Build & Test", desc: "Fix both apps & pass shared Playwright E2E" },
+      { id: "transfer", label: "5. Transfer", desc: "Defend alternatives without notes" }
+    ];
+
+    let fw = "angular";
+    let trace = [];
+    let step = 0;
+    let playing = false;
+    let lastTs = 0;
+    let accum = 0;
+
+    function buildTrace(raw) {
+      const parts = String(raw || "").split(",").map((s) => s.trim()).filter(Boolean);
+      const list = parts.length ? parts : ["step1", "step2", "step3"];
+      return list.map((item, idx) => ({
+        line: idx % CODE_BY_FW[fw].length,
+        state: { framework: fw, event: item, step: idx + 1, total: list.length },
+        caption: `[${fw.toUpperCase()}] Step ${idx + 1}/${list.length}: processed "${item}" cleanly.`,
+        items: list,
+        activeIndex: idx
+      }));
+    }
+
+    function runInput() {
+      setPlaying(false);
+      trace = buildTrace(document.getElementById("custom-input").value);
+      step = 0;
+      const sc = document.getElementById("scrubber");
+      sc.max = Math.max(0, trace.length - 1);
+      sc.value = 0;
+      render();
+    }
+
+    function render() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const s = getComputedStyle(root);
+      const fg = s.getPropertyValue("--fg").trim();
+      const primary = s.getPropertyValue("--primary").trim();
+      const card = s.getPropertyValue("--card").trim();
+      const border = s.getPropertyValue("--border").trim();
+
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const cur = trace[Math.min(step, Math.max(0, trace.length - 1))] || { line: 0, state: {}, caption: "", items: [], activeIndex: -1 };
+
+      document.getElementById("code-box").innerHTML = CODE_BY_FW[fw].map((txt, idx) =>
+        `<div class="code-line ${idx === cur.line ? "hl" : ""}">${String(idx + 1).padStart(2, " ")}  ${txt.replace(/</g, "&lt;")}</div>`
+      ).join("");
+      document.getElementById("state-box").innerHTML = Object.entries(cur.state || {}).map(([k, v]) =>
+        `<div class="kv"><span class="muted">${k}:</span> <strong>${String(v)}</strong></div>`
+      ).join("");
+
+      const arr = cur.items || [];
+      const bw = Math.min(130, (rect.width - 40) / Math.max(1, arr.length) - 8);
+      const sx = (rect.width - arr.length * (bw + 8)) / 2;
+      arr.forEach((val, idx) => {
+        const bx = sx + idx * (bw + 8), by = 120;
+        ctx.fillStyle = idx === cur.activeIndex ? primary : card;
+        ctx.strokeStyle = idx === cur.activeIndex ? fg : border;
+        ctx.beginPath(); ctx.roundRect(bx, by, bw, 56, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = idx === cur.activeIndex ? "#fff" : fg;
+        ctx.font = "700 13px ui-monospace, monospace";
+        ctx.fillText(String(val).slice(0, 12), bx + 10, by + 33);
+      });
+
+      document.getElementById("scrubber").value = step;
+      document.getElementById("step-counter").textContent = `${trace.length ? step + 1 : 0} / ${trace.length}`;
+      document.getElementById("narrator").textContent = cur.caption;
+    }
+
+    function tick(ts) {
+      if (!playing) return;
+      if (!lastTs) lastTs = ts;
+      const speed = Number(document.getElementById("sel-speed").value);
+      accum += ((ts - lastTs) / 1000) * speed;
+      lastTs = ts;
+      if (accum >= 0.75) { accum = 0; step = step >= trace.length - 1 ? 0 : step + 1; render(); }
+      requestAnimationFrame(tick);
+    }
+
+    function setPlaying(next) {
+      playing = next; lastTs = 0; accum = 0;
+      document.getElementById("btn-play").textContent = playing ? "⏸ Pause" : "▶ Play";
+      if (playing) requestAnimationFrame(tick);
+    }
+
+    document.getElementById("btn-play").onclick = () => setPlaying(!playing);
+    document.getElementById("btn-prev").onclick = () => { setPlaying(false); step = Math.max(0, step - 1); render(); };
+    document.getElementById("btn-next").onclick = () => { setPlaying(false); step = Math.min(Math.max(0, trace.length - 1), step + 1); render(); };
+    document.getElementById("btn-reset").onclick = () => { setPlaying(false); step = 0; render(); };
+    document.getElementById("scrubber").oninput = (e) => { setPlaying(false); step = Number(e.target.value); render(); };
+    document.getElementById("btn-run-input").onclick = runInput;
+    document.getElementById("btn-theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; render(); };
+
+    document.getElementById("btn-lock-predict").onclick = () => {
+      const p = document.getElementById("predict-input").value.trim();
+      runInput();
+      const last = trace[trace.length - 1];
+      document.getElementById("predict-feedback").innerHTML = p
+        ? `<strong>Prediction:</strong> "${p.replace(/</g, "&lt;")}" → <strong>Observed:</strong> ${last ? last.caption : ""}`
+        : "Type your prediction first before revealing!";
+    };
+
+    document.querySelectorAll("[data-fw]").forEach((btn) => {
+      btn.onclick = () => {
+        fw = btn.dataset.fw;
+        document.querySelectorAll("[data-fw]").forEach((b) => b.classList.toggle("active", b === btn));
+        runInput();
+      };
+    });
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.onclick = () => {
+        const p = btn.dataset.preset;
+        document.getElementById("custom-input").value = p === "worst" ? "req1:1500, req2:80, req1_stale_reply" : p === "edge" ? "abort_mid_flight, retry_200" : "req1:200, req2:120";
+        runInput();
+      };
+    });
+
+    const noteEl = document.getElementById("defense-note");
+    try { noteEl.value = localStorage.getItem(NOTE_KEY) || ""; } catch {}
+    noteEl.oninput = () => { try { localStorage.setItem(NOTE_KEY, noteEl.value); } catch {} };
+    document.getElementById("btn-copy").onclick = () => navigator.clipboard?.writeText(noteEl.value);
+
+    let assessState = {};
+    try { assessState = JSON.parse(localStorage.getItem(ASSESS_KEY) || "{}"); } catch {}
+    function renderAssess() {
+      const done = ASSESS_LEVELS.filter((l) => assessState[l.id]).length;
+      document.getElementById("assess-status").textContent = `${done} / ${ASSESS_LEVELS.length} self-assessed (separate from automated tests)`;
+      const grid = document.getElementById("assess-grid");
+      grid.innerHTML = ASSESS_LEVELS.map((l) =>
+        `<button type="button" class="assess-btn ${assessState[l.id] ? "active" : ""}" data-assess="${l.id}"><strong>${l.label}</strong><span style="font-size:11px;opacity:.85;">${l.desc}</span></button>`
+      ).join("");
+      grid.querySelectorAll("[data-assess]").forEach((b) => {
+        b.onclick = () => {
+          assessState[b.dataset.assess] = !assessState[b.dataset.assess];
+          try { localStorage.setItem(ASSESS_KEY, JSON.stringify(assessState)); } catch {}
+          renderAssess();
+        };
+      });
+    }
+    renderAssess();
+
+    window.addEventListener("resize", render);
+    runInput();
+  </script>
+</body>
+</html>

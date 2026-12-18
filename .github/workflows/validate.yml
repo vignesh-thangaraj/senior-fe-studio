@@ -1,0 +1,22 @@
+name: Validate Senior FE Studio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run zero-install studio validation & script pilot tests
+        run: npm run validate
+      - name: Install workspace & verify NestJS API unit tests
+        run: |
+          npm install
+          npm run test:api
+          npm --workspace @senior-fe/react-app run build

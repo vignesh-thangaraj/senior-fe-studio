@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" role="img" aria-label="{{ID}} Angular vs React Animated Explainer">
+  <style>
+    .bg { fill: #0f172a; }
+    .card { fill: #1e293b; stroke: #334155; stroke-width: 1.5; }
+    .title { fill: #f8fafc; font: 700 16px system-ui, -apple-system, sans-serif; }
+    .label { fill: #cbd5e1; font: 600 13px ui-monospace, SFMono-Regular, monospace; }
+    .muted { fill: #94a3b8; font: 500 12px system-ui, -apple-system, sans-serif; }
+    .bad { fill: #f87171; }
+    .good { fill: #4ade80; }
+    .pulse-bad { animation: slideBad 3.2s linear infinite; }
+    .pulse-good { animation: slideGood 1.5s linear infinite; }
+    @keyframes slideBad { 0% { transform: translateX(0px); opacity: 1; } 80% { transform: translateX(220px); opacity: 1; } 100% { transform: translateX(220px); opacity: 0.2; } }
+    @keyframes slideGood { 0% { transform: translateX(0px); opacity: 1; } 90% { transform: translateX(220px); opacity: 1; } 100% { transform: translateX(220px); opacity: 0.2; } }
+  </style>
+  <rect class="bg" width="820" height="260" rx="14" />
+  <text class="title" x="24" y="34">{{ID}} · {{TITLE}}</text>
+  <text class="muted" x="24" y="54">Angular + React Mechanism Overview — Open the GitHub Pages Visualizer for interactive controls</text>
+
+  <rect class="card" x="24" y="76" width="372" height="156" rx="10" />
+  <text class="label bad" x="42" y="102">BROKEN BEHAVIOR (RACE / STALE UI)</text>
+  <line x1="60" y1="156" x2="320" y2="156" stroke="#475569" stroke-width="3" stroke-dasharray="6 6" />
+  <circle class="bad pulse-bad" cx="68" cy="156" r="10" />
+  <text class="muted" x="42" y="212">Replace with topic-specific failure animation</text>
+
+  <rect class="card" x="424" y="76" width="372" height="156" rx="10" />
+  <text class="label good" x="442" y="102">VERIFIED FIX (ANGULAR &amp; REACT)</text>
+  <line x1="460" y1="156" x2="720" y2="156" stroke="#22c55e" stroke-width="3" />
+  <circle class="good pulse-good" cx="468" cy="156" r="10" />
+  <text class="muted" x="442" y="212">Replace with topic-specific fix animation</text>
+</svg>

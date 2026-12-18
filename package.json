@@ -1,0 +1,38 @@
+{
+  "name": "senior-fe-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Senior Frontend Engineering Studio (Angular + React paired workbench against 1 shared NestJS Chaos API, shared TS+Zod contracts, shared Playwright E2E, and uniform topics/<NN-topicname>/ modules)",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace @senior-fe/api run dev",
+    "dev:angular": "npm --workspace @senior-fe/angular-app run dev",
+    "dev:react": "npm --workspace @senior-fe/react-app run dev",
+    "dev:all": "node scripts/dev-all.mjs",
+    "test:api": "npm --workspace @senior-fe/api test",
+    "test:angular": "npm --workspace @senior-fe/angular-app test",
+    "test:react": "npm --workspace @senior-fe/react-app test",
+    "e2e:angular": "APP_TARGET=angular npx playwright test --config=e2e/playwright.config.ts",
+    "e2e:react": "APP_TARGET=react npx playwright test --config=e2e/playwright.config.ts",
+    "e2e:both": "npm run e2e:angular && npm run e2e:react",
+    "sync:routes": "node scripts/sync-routes.mjs",
+    "portal": "node scripts/update-portal.mjs",
+    "portal:check": "node scripts/update-portal.mjs --check",
+    "validate:repo": "node scripts/validate-repo.mjs",
+    "validate:topics": "node scripts/validate-topic.mjs --all",
+    "test:scripts": "node --test scripts/tests/scripts.test.mjs",
+    "validate": "npm run validate:repo && npm run test:scripts && npm run validate:topics && npm run portal:check",
+    "test": "npm run validate"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "typescript": "^5.7.2"
+  }
+}
