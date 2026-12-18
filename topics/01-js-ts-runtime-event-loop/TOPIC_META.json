@@ -1,0 +1,42 @@
+{
+  "id": "FE-01",
+  "number": 1,
+  "priority": "P0",
+  "week": 1,
+  "slug": "01-js-ts-runtime-event-loop",
+  "folder": "01-js-ts-runtime-event-loop",
+  "date": "2026-12-18",
+  "title": "JS/TS Runtime, Event Loop & Type Safety",
+  "summary": "Trace browser queues and stop stale grid retries in Angular and React with typed, validated results.",
+  "sharedFoundation": "Call stack, microtasks vs macrotasks vs rAF; closures; Promise combinators (all/allSettled/race/any); AbortController; strict TS generics, discriminated unions, never & Zod narrowing",
+  "angularFocus": [
+    "RxJS scheduler timing vs microtasks",
+    "strict template/TS config",
+    "typed HttpClient API contracts"
+  ],
+  "reactFocus": [
+    "Closure snapshots per render",
+    "async cancellation with AbortController",
+    "strict typed prop & event unions"
+  ],
+  "proofOfDepth": "Trace mixed Promise/setTimeout/rAF execution accurately; build promiseAllSettled and abortable retry helper in strict TS.",
+  "hasInteractiveExplainer": true,
+  "entryPoints": {
+    "readme": "README.md",
+    "explainer": "explainer/index.html",
+    "svg": "assets/explainer.svg",
+    "angularStarter": "angular/lab.component.ts",
+    "angularTest": "angular/lab.spec.ts",
+    "angularReference": "angular/reference/lab.component.ts",
+    "reactStarter": "react/LabPage.tsx",
+    "reactTest": "react/LabPage.test.tsx",
+    "reactReference": "react/reference/LabPage.tsx",
+    "e2eContract": "e2e/contract.spec.ts",
+    "decisionLog": "DECISION_LOG.md"
+  },
+  "question": "Why does a resolved Promise execute before setTimeout(0), and how does AbortController stop stale async work?",
+  "angularDepth": "RxJS scheduler timing vs microtasks; strict template/TS config; typed HttpClient API contracts",
+  "reactDepth": "Closure snapshots per render; async cancellation with AbortController; strict typed prop & event unions",
+  "simulationSpec": "Interactive Event Loop visualizer showing Call Stack, Microtask Queue, Macrotask Queue, and rAF frame boundary stepping through custom mixed async snippets.",
+  "labSpec": "Starter lab reproduces uncancelled async retry & mixed queue ordering bug in both Angular and React; fix with AbortController + Zod contract narrowing + regression tests."
+}

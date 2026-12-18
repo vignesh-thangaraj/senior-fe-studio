@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue lab · FE-01</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0c1421;--panel:#131f30;--well:#0d1827;--ink:#eff5fc;--dim:#a9bcd2;--line:#2b3c52;--accent:#68e4c0;--on:#102b27;--blue:#92c6ff;--gold:#ffbd78;--pink:#d1afff}
+[data-theme=light]{color-scheme:light;--bg:#f3f6fa;--panel:white;--well:#edf2f8;--ink:#14253b;--dim:#4a6077;--line:#cdd9e7;--accent:#006958;--on:white;--blue:#185ba4;--gold:#9b4605;--pink:#7240ae}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{width:min(1160px,94%);margin:auto;padding:24px 0 50px}
+header,nav,.row,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+.kicker,dt,.num{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(30px,5vw,51px);line-height:1.12;letter-spacing:-.045em;margin:16px 0 10px}
+h2{font-size:18px;letter-spacing:-.02em}
+p,small,dt{color:var(--dim)}
+p{max-width:78ch}
+button,select,input,textarea{background:var(--well);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;padding:9px 12px;min-width:0;max-width:100%}
+button,select,input[type=range],summary{cursor:pointer}
+button{font-weight:600}
+button:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+button.primary,button.primary:hover{background:var(--accent);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+nav{margin:22px 0 12px}
+section,aside{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0;display:grid;gap:13px;align-content:start}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
+textarea{display:block;width:100%;resize:vertical}
+code,#source,#snippet,dd,output{font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+#snippet{height:132px;color:var(--blue)}
+#source{white-space:pre-wrap;overflow-wrap:anywhere;max-height:235px;overflow:auto;background:var(--well);border-radius:8px;padding:8px 0}
+#source div{padding:4px 12px;border-left:3px solid transparent}
+#source .active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+#source span{color:var(--dim);margin-right:10px}
+.controls input{flex:1 1 140px}
+#track{width:100%;margin:0;padding:0}
+input{accent-color:var(--accent)}
+canvas{display:block;width:100%;height:314px}
+#story{color:var(--ink);min-height:3em}
+#feedback,#invalid{color:var(--gold);overflow-wrap:anywhere}
+#feedback:empty,#invalid:empty{display:none}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+dl div{background:var(--well);padding:10px;border-radius:8px}
+dl div:last-child{grid-column:1/-1}
+dd{overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding-top:9px}
+summary{font-weight:600}
+details p{padding:8px 0 3px}
+label{display:grid;gap:6px}
+footer{font-size:13px;color:var(--dim);margin-top:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}section,aside{padding:14px}button,select{padding:9px}#source{max-height:200px}}
+</style>
+<main>
+<header><span class="kicker">Senior FE Studio &nbsp; / &nbsp; 01</span><button id="theme">Light mode</button></header>
+<h1>Who runs next?</h1>
+<p>A timer is registered first. A promise is already fulfilled. A frame is due soon. Predict the log, then follow each callback from registration to return.</p>
+<nav aria-label="Presets">
+<button data-preset="typical">Typical</button>
+<button data-preset="worst">Worst case · frame delay</button>
+<button data-preset="edge">Edge case · nested work</button>
+</nav>
+<div class="grid">
+<section>
+<div class="row"><h2><span class="num">01</span> &nbsp; Mix the queues</h2><button id="apply">Load edits</button></div>
+<textarea id="snippet" aria-label="Custom snippet" spellcheck="false"></textarea>
+<small>One instruction per line. Use sync, promise, micro, timer or frame and a short label. Chain callbacks with &gt; like <code>timer A &gt; micro B</code>. See the generated JavaScript below.</small>
+<label>When both queues have work
+<select id="policy"><option value="timer">Take a timer before the next frame</option><option value="frame">Take a frame before the next timer</option></select></label>
+<p id="invalid" role="alert"></p>
+</section>
+<section>
+<h2><span class="num">02</span> &nbsp; Predict before reveal</h2>
+<p id="prompt"></p>
+<label>Expected log, in order
+<input id="guess" placeholder="A B C D" autocomplete="off"></label>
+<div class="controls"><button class="primary" id="reveal">Reveal order</button><button id="check">Check prediction</button></div>
+<output id="feedback" aria-live="polite"></output>
+</section>
+</div>
+<div class="grid">
+<section>
+<div class="row"><h2><span class="num">03</span> &nbsp; Event loop</h2><output id="counter"></output></div>
+<canvas id="board" role="img" aria-label="Queue contents at this step"></canvas>
+<input id="track" type="range" min="0" value="0" aria-label="Trace step">
+<div class="controls">
+<button id="prev" aria-label="Previous step">⏮</button><button class="primary" id="play">▶ Play</button>
+<button id="next" aria-label="Next step">⏭</button><button id="replay">↻ Replay</button>
+<label>Speed <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+</div>
+<p id="story" aria-live="polite"></p>
+</section>
+<aside>
+<h2>Executing JavaScript</h2>
+<div id="source"></div>
+<h2>State inspector</h2>
+<dl><div><dt>Stack top</dt><dd id="top"></dd></div><div><dt>Frame count</dt><dd id="frames"></dd></div>
+<div><dt>Microtasks run</dt><dd id="count"></dd></div><div><dt>Timers run</dt><dd id="timers"></dd></div>
+<div><dt>Console log</dt><dd id="log"></dd></div></dl>
+</aside>
+</div>
+<div class="grid">
+<section>
+<h2>Test your reasoning</h2>
+<p>This model runs one script with eligible zero-delay timers and a visible document. The frame selector chooses a possible schedule. Real rendering opportunities depend on browser timing and visibility. A frame callback does not prove a paint occurred.</p>
+<details><summary>Does a zero delay interrupt the script?</summary><p>No. It makes a timer eligible for a future task. The current stack and microtask checkpoint still have to finish.</p></details>
+<details><summary>Can a microtask delay a frame?</summary><p>Yes. Run the worst case. Each reaction adds another microtask before the checkpoint can end. A chain that never ends can starve rendering.</p></details>
+<details><summary>Can a frame schedule work for the same frame?</summary><p>A new rAF registration from a frame callback targets a later opportunity. A microtask from that callback can run before another callback in the current batch.</p></details>
+<h2>Hints</h2>
+<details><summary>Level 1 · Locate the caller</summary><p>Which lines log immediately? Which lines only register callbacks?</p></details>
+<details><summary>Level 2 · Find the checkpoint</summary><p>Whenever the stack empties, drain queued microtasks, including newly appended ones.</p></details>
+<details><summary>Level 3 · Trace the edge case</summary><p>After the first frame callback, inspect the microtask lane. Compare the frame number of the next two frame callbacks.</p></details>
+</section>
+<section>
+<h2>Defend your fix</h2>
+<label>Why can a stale retry win if the previous fetch already failed? Explain the teardown in both frameworks and defend an alternative.
+<textarea id="notes" rows="6" placeholder="What still owns the timer?"></textarea></label>
+<label>Self-assessment
+<select id="level"><option value="">Choose a level</option><option>Recognize</option><option>Explain</option><option>Predict</option><option>Build &amp; Debug</option><option>Transfer</option></select></label>
+<p id="saved">Notes and level stay in this browser, separate from automated tests.</p>
+</section>
+</div>
+<footer>FE-01 &nbsp; / &nbsp; JS/TS Runtime, Event Loop &amp; Type Safety</footer>
+</main>
+<script>
+const presets = {
+  typical: ["sync A\ntimer B\npromise C\nframe D","timer",
+    "Change the frame policy. Hold the four registrations constant. Inspect which pair can swap places."],
+  worst: ["sync A\nframe F\ntimer T\npromise B > micro C > promise D > micro E > micro G > promise H\nmicro I","frame",
+    "Change the chain length. Hold the frame policy constant. Inspect how many microtasks finish before the first frame."],
+  edge: ["frame A > micro B > frame C\nframe D\ntimer E > promise F","frame",
+    "Change the nested registration. Hold the two initial frame callbacks constant. Inspect which logs share a frame."]
+};
+const lane = {promise:"micro", micro:"micro", frame:"frame", timer:"timer"};
+function parse(input) {
+  const lines = input.trim().split(/\n/).filter(s => s.trim());
+  if (!lines.length || lines.length > 12) throw Error("Enter 1 to 12 lines.");
+  const seen = new Set();
+  return lines.map((line, index) => {
+    const parts = line.split(">");
+    if (parts.length > 8) throw Error("Use at most 8 instructions per chain.");
+    let child = null;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const match = parts[i].trim().match(/^(sync|promise|micro|timer|frame)\s+([A-Za-z][A-Za-z0-9]{0,5})$/);
+      if (!match || (i && match[1] === "sync"))
+        throw Error("Line " + (index + 1) + " needs a queue and a label of 1–6 letters or digits. Use sync only at the start.");
+      const [,kind,name] = match;
+      if (seen.has(name)) throw Error("Give each instruction a unique label. Repeated label " + name);
+      seen.add(name);
+      child = {kind,name,index,child};
+    }
+    return child;
+  });
+}
+function code(op) {
+  const body = 'log("' + op.name + '");' + (op.child ? " " + code(op.child) : "");
+  const fn = "() => { " + body + " }";
+  switch(op.kind) {
+    case "sync": return body;
+    case "timer": return "setTimeout(" + fn + ", 0);";
+    case "frame": return "requestAnimationFrame(" + fn + ");";
+    case "micro": return "queueMicrotask(" + fn + ");";
+    case "promise": return "Promise.resolve().then(" + fn + ");";
+  }
+}
+function simulate(program, policy) {
+  const q = {micro:[],timer:[],frame:[]};
+  const steps = [], log = [];
+  let stack = [], frames = 0, count = 0, timers = 0, batch = 0;
+  function snap(story, index = -1) {
+    steps.push({story,index,stack:[...stack],frames,count,timers,batch,log:[...log],
+      micro:q.micro.map(x => x.name),timer:q.timer.map(x => x.name),frame:q.frame.map(x => x.name)});
+  }
+  function enqueue(op) {
+    const key = lane[op.kind];
+    q[key].push(op);
+    snap("Register " + op.name + " for " + ({micro:"the microtask checkpoint",timer:"a later timer task",frame:"a rendering opportunity"})[key] + ".",op.index);
+  }
+  function run(op) {
+    log.push(op.name);
+    snap("Log " + op.name + " from " + ({sync:"the script",promise:"a promise reaction",micro:"a microtask",timer:"a timer task",frame:"frame " + frames})[op.kind] + ".",op.index);
+    if (op.child) enqueue(op.child);
+  }
+  snap("Predict the log, then press Play or step forward. The script has not started.");
+  stack = ["script"];
+  for (const op of program) op.kind === "sync" ? run(op) : enqueue(op);
+  stack = [];
+  snap("Script returns. Drain microtasks before choosing a timer or frame.");
+  while (q.micro.length || q.timer.length || q.frame.length) {
+    let key;
+    if (q.micro.length) { key = "micro"; count++; }
+    else if (batch || (q.frame.length && (!q.timer.length || policy === "frame"))) {
+      if (!batch) {
+        batch = q.frame.length;
+        frames++;
+        snap("Frame " + frames + " begins with " + batch + " registered callback(s). New registrations wait for another frame.");
+      }
+      key = "frame";
+      batch--;
+    } else { key = "timer"; timers++; }
+    const op = q[key].shift();
+    stack = [op.name];
+    run(op);
+    stack = [];
+    snap("Return from " + op.name + ". " + (q.micro.length ? "Drain the next microtask." : "Microtask queue is empty."));
+  }
+  snap("All work finished. Change the schedule and compare the two logs.");
+  return steps;
+}
+const $ = id => document.getElementById(id);
+let steps = [], at = 0, interval, dirty = false;
+function draw(s) {
+  const c = $("board"), ctx = c.getContext("2d"), ratio = window.devicePixelRatio || 1;
+  const width = c.clientWidth, height = c.clientHeight;
+  c.width = Math.round(width*ratio); c.height = Math.round(height*ratio);
+  ctx.scale(ratio,ratio);
+  const css = getComputedStyle(document.documentElement);
+  const color = key => css.getPropertyValue("--"+key).trim();
+  const descriptions = [];
+  function box(x,y,w,h,fill) {
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x,y,w,h,8); ctx.fill();
+  }
+  const lanes = [
+    ["Call stack",s.stack,"accent"],["Microtask queue",s.micro,"blue"],
+    ["Macrotask queue · timers",s.timer,"gold"],["rAF · frame " + s.frames,s.frame,"pink"]
+  ];
+  lanes.forEach(([label,items,tone],i) => {
+    const y = i*80;
+    const ink = color(tone);
+    descriptions.push(label + " " + (items.join(", ") || "empty"));
+    ctx.font = "600 14px system-ui";
+    ctx.fillStyle = ink; ctx.fillText(label,2,y+16);
+    ctx.textAlign="right"; ctx.fillStyle=color("dim");
+    ctx.fillText(i===3 && s.batch ? s.batch+" in batch" : String(items.length),width-3,y+16);
+    ctx.textAlign="left";
+    box(0,y+25,width,44,color("well"));
+    ctx.font = "600 14px monospace";
+    if (!items.length) {
+      ctx.fillStyle=color("dim"); ctx.fillText("empty",13,y+52);
+    }
+    let x = 7;
+    for (const [n,item] of items.entries()) {
+      const w = Math.max(33,ctx.measureText(item).width+22);
+      if (x+w>width-(n===items.length-1?6:45)) {
+        ctx.fillStyle=color("ink");ctx.fillText("+"+(items.length-n),x+3,y+52);break;
+      }
+      box(x,y+31,w,32,n===0?ink:color("line"));
+      ctx.fillStyle=color(n===0?"on":"ink"); ctx.fillText(item,x+11,y+52);
+      x += w+6;
+    }
+  });
+  c.setAttribute("aria-label",descriptions.join(". "));
+  c.title=descriptions.join("\n");
+}
+function render() {
+  const s = steps[at];
+  draw(s);
+  $("track").value=at;
+  $("counter").textContent=at+" / "+(steps.length-1);
+  $("story").textContent=s.story;
+  $("top").textContent=s.stack.join(" / ") || "empty";
+  for (const key of ["frames","count","timers"]) $(key).textContent=s[key];
+  $("log").textContent=s.log.join(" → ") || "∅";
+  const source=$("source");
+  Array.from(source.children).forEach((line,i) => {
+    line.classList.toggle("active",i===s.index);
+    if (i===s.index) {
+      const delta=line.getBoundingClientRect().top-source.getBoundingClientRect().top;
+      if (delta<0 || delta+line.offsetHeight>source.clientHeight) source.scrollTop+=delta-8;
+    }
+  });
+  if (!at) source.scrollTop=0;
+  $("prev").disabled=dirty || at===0;
+  $("next").disabled=dirty || at===steps.length-1;
+  if (at===steps.length-1) { pause(); if ($("guess").value.trim()) compare(); }
+}
+function pause() {
+  clearInterval(interval); interval=undefined; $("play").textContent="▶ Play";
+}
+function play() {
+  pause();
+  if (at===steps.length-1) {at=0;render();}
+  $("play").textContent="Ⅱ Pause";
+  interval=setInterval(()=>{ at++; render(); },1050/Number($("speed").value));
+}
+function disable(value) {
+  dirty=value;
+  for (const key of ["track","prev","next","replay","play","reveal","check"]) $(key).disabled=value;
+}
+function load() {
+  pause();
+  $("feedback").textContent="";
+  try {
+    const program=parse($("snippet").value);
+    steps=simulate(program,$("policy").value);
+    $("invalid").textContent="";
+    $("source").replaceChildren(...program.map((op,i) => {
+      const line=document.createElement("div"), num=document.createElement("span");
+      num.textContent=String(i+1).padStart(2,"0");
+      line.append(num,code(op)); return line;
+    }));
+    $("track").max=steps.length-1; at=0; disable(false); render();
+  } catch(error) {
+    disable(true); $("invalid").textContent=error.message+" Last valid trace is paused.";
+  }
+}
+function compare() {
+  const actual=steps.at(-1).log;
+  const guess=$("guess").value.trim().split(/[\s,→>-]+/);
+  const diff=actual.findIndex((v,i)=>v!==guess[i]);
+  const msg=diff!==-1 ? "First difference at log "+(diff+1)+". " :
+    guess.length===actual.length ? "Exact match. " : "Your log has extra entries. ";
+  $("feedback").textContent=($("guess").value.trim()?msg:"Observed order · ")+actual.join(" → ");
+}
+const buttons=document.querySelectorAll("[data-preset]");
+function preset(key) {
+  const [snippet,policy,prompt]=presets[key];
+  for(const b of buttons) b.setAttribute("aria-pressed",String(b.dataset.preset===key));
+  $("snippet").value=snippet; $("policy").value=policy; $("prompt").textContent=prompt;
+  $("guess").value=""; load();
+}
+for (const b of buttons) b.onclick=()=>preset(b.dataset.preset);
+$("snippet").oninput=()=>{
+  pause(); disable(true);
+  for(const b of buttons) b.setAttribute("aria-pressed","false");
+  $("invalid").textContent="Load edits to replace the paused trace.";
+  $("feedback").textContent=""; $("guess").value="";
+  $("prompt").textContent="Change one registration. Hold the schedule constant. Inspect the first point where the logs differ.";
+};
+$("apply").onclick=load; $("policy").onchange=()=>{ $("guess").value="";load(); };
+$("play").onclick=()=>interval ? pause() : play();
+$("prev").onclick=()=>{pause(); at--; render();};
+$("next").onclick=()=>{pause(); at++; render();};
+$("track").oninput=()=>{pause(); at=Number($("track").value);render();};
+$("speed").onchange=()=>{if(interval)play();};
+$("replay").onclick=()=>{at=0;render();play();};
+$("reveal").onclick=()=>{pause();at=steps.length-1;render();compare();};
+$("check").onclick=()=>{
+  if (!$("guess").value.trim()) { $("feedback").textContent="Enter your prediction first."; return; }
+  compare();
+};
+$("guess").oninput=()=>{ $("feedback").textContent=""; };
+$("theme").onclick=()=>{
+  const root=document.documentElement;
+  const dark=root.dataset.theme==="dark";
+  root.dataset.theme=dark?"light":"dark";
+  $("theme").textContent=dark?"Dark mode":"Light mode";
+  draw(steps[at]);
+};
+for (const [id,key] of [["notes","fe_notes_FE-01"],["level","fe_self_assess_FE-01"]]) {
+  const warn=()=>{ $("saved").textContent="Storage unavailable. Copy your notes before leaving."; };
+  try { $(id).value=localStorage.getItem(key)||""; } catch { warn(); }
+  $(id).oninput=()=>{ try { localStorage.setItem(key,$(id).value); } catch { warn(); } };
+}
+preset("typical");
+window.addEventListener("resize",()=>draw(steps[at]));
+</script>
+</html>

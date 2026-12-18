@@ -14,13 +14,13 @@
 ## Live Studio Progress
 
 <!-- FE_STATS_START -->
-**Published Topics:** 0 / 16 · **P0 Core:** 0 / 10 · **P1 Production & AI:** 0 / 5 · **P2 Capstone:** 0 / 1 · **Last Updated:** _Ready to launch `01-js-ts-runtime-event-loop`_
+**Published Topics:** 1 / 16 · **P0 Core:** 1 / 10 · **P1 Production & AI:** 0 / 5 · **P2 Capstone:** 0 / 1 · **Last Updated:** 2026-12-18
 <!-- FE_STATS_END -->
 
 <!-- FE_INDEX_START -->
 | # | Priority | Topic | Live Explainer | Studio Links |
 | :---: | :---: | :--- | :---: | :--- |
-| — | — | _No topics published yet. Message **Senior FE Studio** bot with `"Build FE-01"` to start!_ | — | — |
+| **FE-01** | `P0` | JS/TS Runtime, Event Loop & Type Safety | [▶ Play Visualizer](https://vignesh-thangaraj.github.io/senior-fe-studio/topics/01-js-ts-runtime-event-loop/explainer/) | [Guide](topics/01-js-ts-runtime-event-loop/README.md) · [Angular](topics/01-js-ts-runtime-event-loop/angular/) · [React](topics/01-js-ts-runtime-event-loop/react/) · [E2E](topics/01-js-ts-runtime-event-loop/e2e/contract.spec.ts) · [Decisions](topics/01-js-ts-runtime-event-loop/DECISION_LOG.md) |
 <!-- FE_INDEX_END -->
 
 ---

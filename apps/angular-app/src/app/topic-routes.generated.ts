@@ -8,6 +8,13 @@ export interface TopicNavItem {
   title: string;
 }
 
-export const TOPIC_NAV: TopicNavItem[] = [];
+export const TOPIC_NAV: TopicNavItem[] = [
+  { id: "FE-01", slug: "01-js-ts-runtime-event-loop", priority: "P0", title: "JS/TS Runtime, Event Loop & Type Safety" },
+];
 
-export const TOPIC_ROUTES: Routes = [];
+export const TOPIC_ROUTES: Routes = [
+  {
+    path: "topics/01-js-ts-runtime-event-loop",
+    loadComponent: () => import("@topics/01-js-ts-runtime-event-loop/angular/lab.component").then((m) => m.LabComponent),
+  },
+];
